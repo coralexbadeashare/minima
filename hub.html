@@ -416,14 +416,14 @@ function finishLevel() {
     $('card').innerHTML = `<h2>${title}</h2><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</div>
       <p>${won ? `You reached the global minimum: <b>${LV.gDepth.toFixed(1)}</b>` : `Deepest you reached: <b>${isFinite(G.best) ? G.best.toFixed(1) : '-'}</b>`}</p>
       <p style="color:var(--dim)">${sub}</p>
-      <div class="row">${won ? `<button class="hb" id="eLook">Look at the map</button><button class="hb" id="eRetry">↺ Retry</button>` : (next ? `<button class="hb" id="eNext2">Next level ▶</button>` : '')}<button class="hb" id="eSel">☰ Levels</button>${primary}</div>`;
+      <div class="row">${won ? `<button class="hb" id="eLook">Look at the map</button><button class="hb" id="eRetry">↺ Retry</button>` : (next ? `<button class="hb" id="eNext2">Next level ▶</button>` : '')}${won && !next ? '' : '<button class="hb" id="eSel">☰ Levels</button>'}${primary}</div>`;
     $('cardBox').classList.remove('hidden'); if (won) confetti();
     const newI = next && !(G.prevStars >= 1) ? G.li + 1 : -1;
     $('ePrimary').onclick = () => (won && next) ? startLevel(G.li + 1) : won ? openSelect(-1) : startLevel(G.li);
     if ($('eLook')) $('eLook').onclick = () => { $('cardBox').classList.add('hidden'); G.scene = 'end'; };
     if ($('eRetry')) $('eRetry').onclick = () => startLevel(G.li);
     if ($('eNext2')) $('eNext2').onclick = () => startLevel(G.li + 1);
-    $('eSel').onclick = () => openSelect(newI);
+    if ($('eSel')) $('eSel').onclick = () => openSelect(newI);
   }, won ? 1600 : 700);
 }
 

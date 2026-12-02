@@ -529,11 +529,11 @@ function setPrompt(html, cls = '') { const k = html + cls; if (k === lastPrompt)
 const K = k => `<span class="key">${k}</span>`;
 function computePrompt() {
   const b = G.ball, Z = G.zone;
+  if (G.lockedMsg > 0) return setPrompt(`Locked - finish the zones in order`, 'alert');
   if (G.scene === 'demo') return setPrompt(`Watch what goes wrong… ${K('ENTER')} to skip`);
   if (G.unlockMsg && G.unlockMsg.t > 0) return setPrompt(`New engine unlocked: <span style="color:${ECOL[G.unlockMsg.e]}">${ENAME[G.unlockMsg.e]}</span> - press ${K(ENG.indexOf(G.unlockMsg.e) + 1)} to use it`, 'good');
   if (Z && save.done.includes(Z.key) && G.scene === 'play') return setPrompt(nextZone() ? `Zone cleared! Press the <b style="color:#ffb04a">Next zone ▶</b> button` : `Tutorial complete!`, 'good');
   if (G.clearMsg > 0) return setPrompt(`Zone cleared! Press the <b style="color:#ffb04a">Next zone ▶</b> button`, 'good');
-  if (G.lockedMsg > 0) return setPrompt(`Locked - finish the zones in order (follow the light beam)`, 'alert');
   if (G.ringMsg > 0) return setPrompt(`Drop the ball on the gold ring`, 'alert');
   if (!b && G.zone && G.zone.final) return setPrompt(`Click anywhere on the gold ring to drop the ball`);
   if (!b) return setPrompt(`Press <b style="color:#ffb04a">Next zone ▶</b> to start`);
