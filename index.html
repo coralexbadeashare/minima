@@ -25,6 +25,7 @@
   body.on #hud { opacity:1; }
   .zones { position:absolute; top:16px; left:50%; transform:translateX(-50%); display:flex; gap:10px; }
   .zones i { width:34px; height:34px; border-radius:50%; border:1.5px solid var(--line); display:grid; place-items:center; font-style:normal; font-size:.9rem; color:var(--dim); background:var(--panel); transition:all .3s; }
+  #hud .zones i { pointer-events:auto; cursor:pointer; } #hud .zones i:hover { transform:scale(1.12); }
   .zones i.done { background:var(--cyan); color:#012; border-color:var(--cyan); box-shadow:0 0 16px var(--cyan); }
   .zones i.next { border-color:var(--orange); color:var(--orange); box-shadow:0 0 14px rgba(255,176,74,.6); animation:blink 1.4s infinite; }
   .eta { position:absolute; left:18px; bottom:18px; display:flex; flex-direction:column; align-items:center; gap:8px; }
@@ -511,8 +512,9 @@ function engHTML(e, i) { return `<div class="eng ${save.engines.includes(e) ? ''
 function buildEngines() { $('engines').innerHTML = ENG.map(engHTML).join('');
   $('engines').querySelectorAll('.eng').forEach(el => el.onclick = () => { const e = el.dataset.e; if (save.engines.includes(e)) { save.eng = e; S('click'); } }); }
 function hideMarsh() { const M = ZONES.find(Z => Z.key === 'marsh'); for (const o of [M.padObj, M.crystal, M.beacon]) if (o) o.visible = false; }
-function buildZones() { hideMarsh(); const nz = nextZone(); $('zones').innerHTML = TUT.map(Z => `<i class="${save.done.includes(Z.key) ? 'done' : Z === nz ? 'next' : ''}" style="${save.done.includes(Z.key) ? '' : `color:${Z === nz ? '' : Z.col}`}">${Z.icon}</i>`).join('');
-  ZONES.forEach(Z => { const done = save.done.includes(Z.key); Z.beacon.material.uniforms.op.value = Z === nz ? 1 : done ? .12 : .25; Z.gem.material.color.copy(cHex(Z.col).multiplyScalar(done ? .6 : 2.6)); }); buildDepth(); }
+function zoneDotsClick() { $('zones').querySelectorAll('i').forEach(el => el.onclick = () => { const Z = TUT.find(z => z.key === el.dataset.k); if (!Z) return; if (save.done.includes(Z.key) || Z === nextZone()) { S('click'); enterZone(Z); } else G.lockedMsg = 2.5; }); }
+function buildZones() { hideMarsh(); const nz = nextZone(); $('zones').innerHTML = TUT.map(Z => `<i data-k="${Z.key}" class="${save.done.includes(Z.key) ? 'done' : Z === nz ? 'next' : ''}" style="${save.done.includes(Z.key) ? '' : `color:${Z === nz ? '' : Z.col}`}">${Z.icon}</i>`).join('');
+  ZONES.forEach(Z => { const done = save.done.includes(Z.key); Z.beacon.material.uniforms.op.value = Z === nz ? 1 : done ? .12 : .25; Z.gem.material.color.copy(cHex(Z.col).multiplyScalar(done ? .6 : 2.6)); }); buildDepth(); zoneDotsClick(); }
 const DTOP = 18, DBOT = GLOBAL_MIN - 3; const dY = h => clamp((DTOP - h) / (DTOP - DBOT), 0, 1) * 100;
 function buildDepth() { const el = $('depth'); el.querySelectorAll('.m').forEach(m => m.remove());
   for (const Z of ZONES) if (save.done.includes(Z.key)) { const m = document.createElement('div'); m.className = 'm'; m.style.top = dY(Z.depth) + '%'; m.style.background = Z.col; m.style.boxShadow = `0 0 8px ${Z.col}`; el.appendChild(m); }
