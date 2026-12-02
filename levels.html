@@ -1,1 +1,537 @@
-<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=index.html"><title>Minima</title><a href="index.html">Minima</a>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Minima Levels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+  :root { --ink:#f1ecff; --dim:rgba(241,236,255,.6); --cyan:#5ff4ff; --mag:#ff4fd8; --orange:#ffb04a; --green:#5dff9e; --red:#ff4a5a; --gold:#ffd34a; --panel:rgba(8,5,20,.86); --line:rgba(140,110,255,.3); }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#04020a; color:var(--ink); font-family:"JetBrains Mono",monospace; user-select:none; }
+  canvas#gl { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  .key { display:inline-grid; place-items:center; min-width:26px; height:26px; padding:0 6px; border:1.5px solid var(--line); border-bottom-width:3px; border-radius:6px; background:rgba(20,12,40,.9); font:700 .7rem "JetBrains Mono"; color:var(--ink); }
+  .hb { display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--panel); border:1.5px solid var(--line); color:var(--ink); border-radius:12px; padding:8px 12px; font:700 .8rem "JetBrains Mono"; cursor:pointer; transition:all .2s; }
+  .hb:hover { border-color:var(--cyan); } .hb.primary { font-size:.95rem; padding:12px 16px; border-color:var(--orange); } .hb.pulse { background:var(--orange); color:#1a0a00; box-shadow:0 0 30px rgba(255,176,74,.8); }
+  .overlay { position:fixed; inset:0; z-index:40; display:grid; place-items:center; padding:16px; background:rgba(4,2,12,.8); overflow:auto; }
+  .overlay.hidden { display:none; }
+  .sel { width:min(980px, 100%); text-align:center; }
+  .sel h1 { font:900 clamp(2.4rem,7vw,4.4rem) Unbounded; letter-spacing:.08em; background:linear-gradient(180deg,#fff,#9ff6ff 45%,#ff4fd8 85%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sel .sub { color:var(--dim); margin-top:6px; }
+  #select { background:radial-gradient(ellipse at center, rgba(4,2,12,.25), rgba(4,2,12,.7)); }
+  .grid { display:flex; flex-wrap:wrap; justify-content:center; gap:14px; margin-top:26px; }
+  .lv { width:132px; height:132px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; background:rgba(10,6,24,.72); border:1.5px solid var(--line); border-radius:20px; cursor:pointer; transition:all .2s; text-align:center; position:relative; }
+  .lv:hover { border-color:var(--cyan); transform:translateY(-3px); }
+  .lv.locked { opacity:.35; cursor:not-allowed; } .lv.locked:hover { transform:none; border-color:var(--line); }
+  .lv .n { font:900 2.4rem Unbounded; line-height:1; } .lv .t { font:700 .62rem Unbounded; letter-spacing:.08em; color:var(--dim); }
+  .lv .d { display:none; } .lv .st { font-size:.95rem; color:var(--gold); letter-spacing:.1em; } .lv .lock { font-size:1.6rem; }
+  .lv .b { display:none; }
+  .lv.new { border-color:var(--orange); box-shadow:0 0 30px rgba(255,176,74,.6); animation:pulse 1.2s infinite; } .lv.new::after { content:'NEW'; position:absolute; top:-10px; right:-8px; background:var(--orange); color:#1a0a00; font:900 .6rem Unbounded; padding:4px 7px; border-radius:999px; }
+  .lv.tut { border-color:var(--cyan); } @keyframes pulse { 50% { box-shadow:0 0 6px rgba(255,176,74,.2); } }
+  .confetti { position:fixed; top:-20px; width:8px; height:14px; z-index:70; border-radius:2px; pointer-events:none; }
+  .sel .row { margin-top:22px; display:flex; gap:10px; justify-content:center; }
+  .card { width:min(560px, 94vw); background:rgba(10,6,24,.97); border:1.5px solid var(--line); border-radius:18px; padding:24px 26px; }
+  .card h2 { font:900 1.6rem Unbounded; } .card .t { font:700 .7rem Unbounded; letter-spacing:.2em; margin-top:12px; } .card p { font:500 1rem/1.55 "JetBrains Mono"; margin:6px 0 4px; } .card p b { color:#fff; }
+  .card .pr { color:var(--red); } .card .so { color:var(--green); } .card .row { display:flex; gap:10px; justify-content:flex-end; margin-top:18px; flex-wrap:wrap; }
+  .stars { font-size:2.4rem; color:var(--gold); letter-spacing:.2em; text-shadow:0 0 20px rgba(255,211,74,.6); }
+  #hud { position:fixed; inset:0; z-index:10; pointer-events:none; }
+  #hud .panel, #hud button, #hud .eng { pointer-events:auto; }
+  .eng:hover { transform:translateY(-3px); }
+  #goal { position:absolute; top:14px; left:50%; transform:translateX(-50%); background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:8px 18px; font:700 .85rem "JetBrains Mono"; white-space:nowrap; display:flex; gap:14px; align-items:center; }
+  #goal .balls i { display:inline-block; width:14px; height:14px; border-radius:50%; margin-left:4px; background:#fff; box-shadow:0 0 10px #5ff4ff; vertical-align:middle; } #goal .balls i.used { background:transparent; border:1.5px solid var(--dim); box-shadow:none; }
+  #prompt { position:absolute; left:50%; top:62px; transform:translateX(-50%); background:rgba(8,5,20,.92); border:1.5px solid var(--line); border-radius:999px; padding:10px 22px; font:700 .95rem "JetBrains Mono"; white-space:nowrap; display:flex; gap:8px; align-items:center; }
+  #prompt.alert { border-color:var(--red); color:#ffd0d4; } #prompt.good { border-color:var(--green); } #prompt.hide { display:none; }
+  .eta { position:absolute; left:18px; bottom:18px; display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .lbl { font:700 .6rem Unbounded; letter-spacing:.15em; color:var(--dim); text-align:center; }
+  .eta .bar { width:22px; height:180px; border-radius:11px; background:var(--panel); border:1px solid var(--line); position:relative; overflow:hidden; }
+  .eta .bar i { position:absolute; left:0; right:0; bottom:0; background:linear-gradient(0deg,#5ff4ff,#ff4fd8,#ff4a5a); border-radius:11px; }
+  .eta .v { font-size:.75rem; color:var(--dim); }
+  .engwrap { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); display:flex; flex-direction:column; gap:12px; align-items:center; }
+  .engines { display:flex; gap:12px; }
+  .eng { width:86px; padding:10px 6px 8px; border-radius:14px; background:var(--panel); border:1.5px solid var(--line); text-align:center; transition:all .2s; position:relative; cursor:pointer; }
+  .eng svg { width:44px; height:30px; display:block; margin:0 auto; } .eng .n { font:700 .6rem Unbounded; margin-top:4px; } .eng .k { position:absolute; top:-12px; left:50%; transform:translateX(-50%) scale(.8); }
+  .eng.on { border-color:currentColor; box-shadow:0 0 22px currentColor; transform:translateY(-4px); }
+  .depth { position:absolute; right:22px; top:150px; height:max(120px, calc(100vh - 470px)); width:46px; }
+  .depth .col { position:absolute; left:18px; top:0; bottom:0; width:10px; border-radius:5px; background:linear-gradient(180deg,#ff4fd8,#5a2a9a 50%,#0a2a4a); border:1px solid var(--line); }
+  .depth .m { position:absolute; left:6px; width:34px; height:3px; border-radius:2px; transform:translateY(-50%); }
+  .depth .ball { position:absolute; left:15px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 0 14px #5ff4ff; transform:translateY(-50%); }
+  .depth .you { position:absolute; left:-30px; font:700 .6rem Unbounded; color:#9ff6ff; transform:translateY(-50%); }
+  .depth .top { position:absolute; top:-30px; left:-20px; width:86px; } .depth .bot { position:absolute; bottom:-46px; left:-20px; width:86px; }
+  .depth .q { position:absolute; left:8px; bottom:-20px; width:30px; text-align:center; font:900 1rem Unbounded; color:var(--orange); }
+  .corner { position:absolute; right:18px; bottom:18px; display:flex; flex-direction:column; gap:8px; }
+  .legend { position:absolute; left:18px; top:110px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 12px; font:700 .72rem "JetBrains Mono"; line-height:1.9; }
+  .legend span { display:inline-block; width:22px; height:4px; vertical-align:middle; margin-right:8px; border-radius:2px; }
+  .hint { position:absolute; transform:translate(-50%,-100%); }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="adminBadge" style="display:none;position:fixed;left:12px;top:12px;z-index:80;font:900 .65rem Unbounded;letter-spacing:.2em;color:#1a0a00;background:#ffd34a;padding:5px 10px;border-radius:999px">ADMIN</div>
+
+<section id="select" class="overlay">
+  <div class="sel">
+    <h1>MINIMA</h1>
+    <div class="sub">find the deepest point</div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+<section id="cardBox" class="overlay hidden"><div class="card" id="card"></div></section>
+
+<div id="hud" style="display:none">
+  <div id="goal"><span id="goalName"></span><span class="balls" id="balls"></span></div>
+  <div id="prompt"></div>
+  <div class="eta"><div class="lbl">STEP SIZE η</div><div class="bar"><i id="etaBar"></i></div><div class="v" id="etaV"></div><div><span class="key">W</span> <span class="key">S</span></div></div>
+  <div class="engwrap"><div class="lbl">ENGINE (ALGORITHM)</div><div class="engines" id="engines"></div></div>
+  <div class="depth"><div class="lbl top">LOSS<br>high</div><div class="col" id="depthCol"></div><div class="q" id="depthQ">?</div><div class="lbl bot">global<br>minimum</div><div class="you" id="depthYou">YOU</div><div class="ball" id="depthBall"></div></div>
+  <div class="corner"><button class="hb" id="bRestart">↺ Restart level <span class="key">R</span></button><button class="hb" id="bFind">◎ Find ball <span class="key">F</span></button><button class="hb primary" id="bLevels">☰ Levels <span class="key">L</span></button></div>
+  <div class="hint" id="hintSpace" style="display:none"><span class="key">SPACE</span></div>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.js",
+  "three/addons/": "./vendor/three/addons/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const $ = id => document.getElementById(id);
+const lin = (r, g, b) => new THREE.Color().setRGB(r, g, b);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const hash2 = (x, y) => { const h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); };
+function vnoise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi; const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash2(xi, yi), b = hash2(xi + 1, yi), c = hash2(xi, yi + 1), d = hash2(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
+const well = (x, z, cx, cz, d, w) => -d * Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (w * w));
+const hills = (x, z, s, a) => (vnoise(x * .035 + s * 13.1, z * .035 + s * 7.7) - .5) * a * 2 + (vnoise(x * .09 + s * 3.3, z * .09 - s) - .5) * a * .7;
+// richer relief (mountain ridges + rolling hills) shared by all levels; RELIEF scales it, tuned with the simulator
+let RELIEF = 1;
+const relief = (x, z, s) => { const n1 = vnoise(x * .018 + s * 5.1, z * .018 - s * 2.3), n2 = vnoise(x * .045 - s, z * .045 + s * 3.7);
+  const ridge = 1 - Math.abs(n1 * 2 - 1); return RELIEF * (ridge * ridge * 9 + (n2 - .5) * 5 - 4); };
+const rim = (x, z) => .004 * Math.max(0, Math.hypot(x, z) - 100) ** 2;
+const rings = (x, z, cx, cz, a) => { const r = Math.hypot(x - cx, z - cz); return a * Math.sin(r * .55) * sstep(7, 15, r) * Math.exp(-r / 50); };
+function segDist(px, pz, P) { let best = 1e9, bs = 0, acc = 0, tot = 0; for (let i = 0; i < P.length - 1; i++) tot += Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]);
+  for (let i = 0; i < P.length - 1; i++) { const [ax, az] = P[i], [bx, bz] = P[i + 1]; const dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz, L = Math.sqrt(L2);
+    const t = clamp(((px - ax) * dx + (pz - az) * dz) / L2, 0, 1); const d = Math.hypot(px - ax - t * dx, pz - az - t * dz); if (d < best) { best = d; bs = (acc + t * L) / tot; } acc += L; } return [best, bs]; }
+
+// =============================================================== LEVELS (each = one hidden loss function)
+const CANYON = [[-85, -55], [-45, 5], [-5, -25], [35, 25], [72, 58]];
+const LEVELS = [
+  { name: 'ABYSS', rs: 1, desc: 'A huge crater hides somewhere, wrapped in rings that stop the ball.', balls: 3, g: [30, -25], top: 9,
+    f: (x, z) => hills(x, z, 1, 3.5) + well(x, z, 30, -25, 48, 24) + rings(x, z, 30, -25, 3.6) + rim(x, z),
+    problem: 'The ball stopped in a ring around something deeper. That is a local minimum: the ball cannot see the map, it only feels the slope under it.',
+    fix: 'Drop the next ball somewhere else, or use <b>MOMENTUM</b> / <b>ADAM</b>: their speed rolls over the rings.' },
+  { name: 'FROZEN PLAINS', rs: 4, relief: .12, desc: 'An almost flat plain. The deep pit is far away.', balls: 2, g: [70, 65], top: 9,
+    f: (x, z) => hills(x, z, 4, .5) + .03 * Math.hypot(x - 70, z - 65) + well(x, z, 70, 65, 30, 10) + well(x, z, -55, -45, 9, 16) + rim(x, z) - 2,
+    problem: 'The plain is almost flat: tiny slope means tiny steps, and the ball barely moves.',
+    fix: '<b>RMSPROP</b> or <b>ADAM</b> make the steps bigger where the slope is tiny.' },
+  { name: 'CANYON', rs: 3, relief: .45, desc: 'The deepest point is at the end of a long winding canyon.', balls: 3, g: CANYON[CANYON.length - 1], top: 6,
+    f: (x, z) => { const [d, s] = segDist(x, z, CANYON); return hills(x, z, 3, 2) - (4 + 30 * s) * Math.exp(-d * d / 18) + well(x, z, 72, 58, 10, 7) + rim(x, z); },
+    problem: 'The canyon walls are steep: big steps bounce wall to wall, small steps crawl along the floor.',
+    fix: 'Inside the canyon use <b>MOMENTUM</b> or <b>ADAM</b>: the bouncing cancels out and the ball speeds up along the floor.' },
+  { name: 'TWIN VALLEYS', rs: 2, desc: 'Two valleys. One is wide and easy to find. The other is deeper, and narrow.', balls: 3, g: [52, -40], top: 7,
+    f: (x, z) => hills(x, z, 2, 2.5) + well(x, z, -45, 25, 22, 40) + well(x, z, 52, -40, 42, 9) + rim(x, z),
+    problem: 'The ball found a valley, but not the deepest one. Wide valleys catch most balls; the deepest can be narrow and hidden.',
+    fix: 'Drop the next ball in a part of the map you have <b>not seen yet</b>.' },
+  { name: 'MIRAGE', rs: 5, desc: 'Many valleys look the same. Only one is truly the deepest.', balls: 3, g: [-62, 48], top: 8,
+    f: (x, z) => hills(x, z, 9, 2) + well(x, z, 40, 40, 27, 13) + well(x, z, -45, -40, 28, 13) + well(x, z, 55, -45, 26, 12) + well(x, z, 0, 5, 29, 14) + well(x, z, -62, 48, 45, 15) + rim(x, z) },
+  { name: 'GAUNTLET', rs: 6, desc: 'Rings and decoys. Only two seeds.', balls: 2, g: [-50, -50], top: 9, 
+    f: (x, z) => hills(x, z, 6, 3) + well(x, z, -50, -50, 50, 20) + rings(x, z, -50, -50, 2.2) + well(x, z, 50, 40, 25, 12) + well(x, z, 40, -60, 20, 9) + rim(x, z),
+    problem: 'Everything at once, and only two balls.',
+    fix: 'Read the ground you have revealed, then pick the engine for it.' },
+];
+LEVELS.forEach((L, i) => { const f0 = L.f; L.f = (x, z) => f0(x, z) + relief(x, z, L.rs ?? i + 1) * (L.relief ?? 1); });
+// find the TRUE global minimum of each map numerically (grid search + fine refine), so the displayed value is exact
+LEVELS.forEach(L => { let bx = L.g[0], bz = L.g[1], bf = L.f(bx, bz);
+  for (let x = -100; x <= 100; x += 2) for (let z = -100; z <= 100; z += 2) { if (Math.hypot(x, z) > 100) continue; const f = L.f(x, z); if (f < bf) { bf = f; bx = x; bz = z; } }
+  for (let st = 1; st > .01; st *= .5) { let moved = true; while (moved) { moved = false; for (const [dx, dz] of [[st, 0], [-st, 0], [0, st], [0, -st]]) { const f = L.f(bx + dx, bz + dz); if (f < bf) { bf = f; bx += dx; bz += dz; moved = true; } } } }
+  L.g = [bx, bz]; L.gDepth = bf; });
+
+// =============================================================== CORE: loss, gradient, optimizers
+let LV = LEVELS[0];
+const R_PLAY = 104, SIZE = 250, SEG = 220, DISP = .35;
+const loss = (x, z) => LV.f(x, z);
+const grad = (x, z) => { const e = .05; return [(loss(x + e, z) - loss(x - e, z)) / (2 * e), (loss(x, z + e) - loss(x, z - e)) / (2 * e)]; };
+let batch = [];
+function newBatch() { batch = []; for (let k = 0; k < 4; k++) { const a = Math.random() * 6.2832, kk = .55 + Math.random() * .35; batch.push({ kx: Math.cos(a) * kk, kz: Math.sin(a) * kk, ph: Math.random() * 6.2832, amp: 1.7 }); } }
+newBatch();
+const batchP = (x, z) => { let p = 0; for (const w of batch) p += w.amp * Math.sin(w.kx * x + w.kz * z + w.ph); return p; };
+const batchG = (x, z) => { let gx = 0, gz = 0; for (const w of batch) { const c = w.amp * Math.cos(w.kx * x + w.kz * z + w.ph); gx += c * w.kx; gz += c * w.kz; } return [gx, gz]; };
+const noiseMask = (x, z) => !LV.noise ? 0 : LV.noiseZone ? 1 - sstep(LV.noiseZone[2], LV.noiseZone[2] + 15, Math.hypot(x - LV.noiseZone[0], z - LV.noiseZone[1])) : 1;
+const hy = (x, z) => (loss(x, z) + noiseMask(x, z) * batchP(x, z)) * DISP;
+const ENG = ['sgd', 'momentum', 'rmsprop', 'adam'], ENAME = { sgd: 'SGD', momentum: 'MOMENTUM', rmsprop: 'RMSPROP', adam: 'ADAM' }, ECOL = { sgd: '#ffb04a', momentum: '#ff4fd8', rmsprop: '#a98bff', adam: '#5dff9e' };
+const newState = () => ({ v: [0, 0], m: [0, 0], s: [0, 0], t: 0 });
+function update(eng, eta, st, g) { st.t++; const up = [0, 0];
+  for (let i = 0; i < 2; i++) {
+    if (eng === 'sgd') up[i] = eta * g[i];
+    else if (eng === 'momentum') { st.v[i] = .9 * st.v[i] + g[i]; up[i] = eta * st.v[i]; }
+    else if (eng === 'rmsprop') { st.s[i] = .9 * st.s[i] + .1 * g[i] * g[i]; up[i] = eta * g[i] / (Math.sqrt(st.s[i]) + 1e-8); }
+    else { st.m[i] = .9 * st.m[i] + .1 * g[i]; st.s[i] = .999 * st.s[i] + .001 * g[i] * g[i]; up[i] = eta * (st.m[i] / (1 - .9 ** st.t)) / (Math.sqrt(st.s[i] / (1 - .999 ** st.t)) + 1e-8); } }
+  return up; }
+const STEP_HZ = 20, MAX_STEPS = 1400;
+function newBall(x, z) { return { x, z, px: x, pz: z, st: newState(), eng: null, prev: [0, 0], still: 0, inG: 0, hist: [[x, z]], acc: 0, speed: 0, released: false, steps: 0, ended: false, dead: 0, lastG: null }; }
+function stepBall(b, eng, eta, visual) {
+  if (b.eng !== eng) { b.eng = eng; b.st = newState(); }
+  const g = grad(b.x, b.z); const nm = noiseMask(b.x, b.z); if (nm > .01) { newBatch(); if (visual) G.batchDirty = true; const bg = batchG(b.x, b.z); g[0] += nm * bg[0]; g[1] += nm * bg[1]; }
+  const up = update(eng, eta, b.st, g); const m = Math.hypot(up[0], up[1]);
+  b.lastG = g; b.px = b.x; b.pz = b.z; b.x -= up[0]; b.z -= up[1]; b.prev = up; b.speed = m; b.steps++;
+  b.hist.push([b.x, b.z]); if (b.hist.length > 900) b.hist.shift();
+  if (!isFinite(b.x) || !isFinite(b.z) || m > 14 || Math.hypot(b.x, b.z) > R_PLAY + 14) return 'out';
+  b.still = m < .012 ? b.still + 1 : 0;
+  // a try ends when it stops getting DEEPER (works for jittering adaptive engines and noisy ground too)
+  const lc = loss(b.x, b.z); if (b.bestL === undefined || lc < b.bestL - .05) { b.bestL = Math.min(b.bestL ?? lc, lc); b.lastImp = b.steps; }
+  if (b.steps - b.lastImp > 40) return 'stopped';   // 2 s without getting deeper
+  if (Math.hypot(b.x - LV.g[0], b.z - LV.g[1]) < 3.5) { b.inG++; if (b.inG >= 14) return 'global'; } else b.inG = 0;
+  if (b.still >= 27) return 'stopped';
+  if (b.steps >= MAX_STEPS) return 'time';
+  return null;
+}
+
+// =============================================================== RENDER
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+const DPR = Math.min(devicePixelRatio, 1.5); renderer.setPixelRatio(DPR); renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene(); const FOG = lin(.03, .012, .06); scene.fog = new THREE.FogExp2(FOG, .004);
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, .5, 4000); camera.position.set(0, 62, 92);
+const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.dampingFactor = .08; controls.maxPolarAngle = 1.42; controls.minDistance = 10; controls.maxDistance = 320;
+const uTime = { value: 0 };
+scene.add(new THREE.HemisphereLight(0x8a7aff, 0x140420, .9));
+const sky = new THREE.Mesh(new THREE.SphereGeometry(1800, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { time: uTime },
+  vertexShader: `varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `uniform float time; varying vec3 vD; float h13(vec3 p3){ p3=fract(p3*.1031); p3+=dot(p3,p3.zyx+31.32); return fract((p3.x+p3.y)*p3.z); }
+    void main(){ vec3 d = normalize(vD); float h = d.y; vec3 col = mix(vec3(.2,.04,.2), vec3(.04,.015,.11), smoothstep(0.,.3,h)); col = mix(col, vec3(.004,.003,.02), smoothstep(.25,.9,h));
+      if (h > 0.) { vec3 sp = d*300.; float r = h13(floor(sp)); col += vec3(.9)*step(.988,r)*smoothstep(.3,0.,length(fract(sp)-.5))*(.5+.5*sin(time*2.+r*200.))*smoothstep(.05,.4,h)*2.; }
+      gl_FragColor = vec4(col,1.); }` }));
+sky.renderOrder = -1; sky.frustumCulled = false; scene.add(sky);
+
+// fog of war: a reveal texture; unexplored ground is flattened into a cloud layer
+const RT = 128; const revealData = new Uint8Array(RT * RT); const revealTex = new THREE.DataTexture(revealData, RT, RT, THREE.RedFormat, THREE.UnsignedByteType);
+revealTex.magFilter = revealTex.minFilter = THREE.LinearFilter; revealTex.needsUpdate = true;
+function reveal(x, z, r) { const s = RT / SIZE; const cx = (x + SIZE / 2) * s, cz = (z + SIZE / 2) * s, rr = r * s; let ch = false;
+  for (let j = Math.max(0, Math.floor(cz - rr - 1)); j <= Math.min(RT - 1, Math.ceil(cz + rr + 1)); j++) for (let i = Math.max(0, Math.floor(cx - rr - 1)); i <= Math.min(RT - 1, Math.ceil(cx + rr + 1)); i++) {
+    const d = Math.hypot(i - cx, j - cz); const v = Math.round(255 * clamp((rr - d) / 2.5 + .3, 0, 1)); if (v > revealData[j * RT + i]) { revealData[j * RT + i] = v; ch = true; } }
+  if (ch) revealTex.needsUpdate = true; }
+const terrainMat = new THREE.ShaderMaterial({ uniforms: { time: uTime, disp: { value: DISP }, allReveal: { value: 0 }, reveal: { value: revealTex }, size: { value: SIZE }, fogY: { value: 3 }, fogColor: { value: FOG }, fogDensity: { value: .004 } }, extensions: { derivatives: true },
+  vertexShader: `uniform sampler2D reveal; uniform float size, fogY, allReveal; varying vec3 vW, vN; varying float vR;
+    void main(){ vec3 p = position; float r = max(texture2D(reveal, (p.xz + size*.5)/size).r, allReveal); vR = r; p.y = mix(fogY, p.y, smoothstep(0.,1.,r));
+      vN = normalize(mat3(modelMatrix)*normal); vec4 w = modelMatrix*vec4(p,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
+  fragmentShader: `uniform float time, fogDensity, disp; uniform vec3 fogColor; varying vec3 vW, vN; varying float vR;
+    float hs(vec2 p){ vec3 p3 = fract(vec3(p.xyx)*.1031); p3 += dot(p3, p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
+    float vn(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.-2.*f); return mix(mix(hs(i),hs(i+vec2(1,0)),u.x), mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),u.x),u.y); }
+    float fbm(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 5; i++){ v += a*vn(p); p = p*2.03 + vec2(4.7, 1.3); a *= .5; } return v; }
+    vec3 cloudTex(vec2 xz){
+      vec2 q = xz*.028 + vec2(time*.010, time*.006);
+      float n = fbm(q + vec2(fbm(q*1.8 + time*.015), fbm(q*1.8 - time*.012))*.55);   // billowy, slowly drifting
+      float e = .6; float nx = fbm(q + vec2(e*.05,0.) + .55*vec2(fbm(q*1.8 + time*.015))) - n;  // fake light from the slope of the noise
+      float shade = clamp(.75 - nx*14., .45, 1.1);
+      float detail = fbm(xz*.11 - time*.02);
+      vec3 c = mix(vec3(.15,.11,.30), vec3(.80,.74,.98), smoothstep(.32, .78, n));
+      return c * shade * (.88 + .2*detail);
+    }
+    void main(){ float h = vW.y / disp; float t = clamp((h + 55.)/65., 0., 1.);
+      vec3 base = mix(vec3(0.,.05,.12), vec3(.10,.03,.22), smoothstep(0.,.55,t)); base = mix(base, vec3(.32,.06,.22), smoothstep(.55,.85,t)); base = mix(base, vec3(.55,.2,.18), smoothstep(.85,1.,t));
+      vec3 N = normalize(vN); float dif = max(dot(N, normalize(vec3(-.5,1.,-.3))),0.)*.7 + .3; vec3 col = base*dif;
+      float L = h*.5; float c = abs(fract(L - .5) - .5)/max(fwidth(L),1e-4); col += mix(vec3(.15,1.,1.3), vec3(1.2,.3,1.), t)*(1. - min(c,1.))*.35;
+      float r = smoothstep(.15,.9,vR); col = mix(cloudTex(vW.xz), col, r); col += vec3(.45,.9,1.)*(smoothstep(.12,.4,vR)-smoothstep(.4,.85,vR))*.28;
+      float d = length(cameraPosition - vW); col = mix(col, fogColor, 1.-exp(-fogDensity*fogDensity*d*d)); gl_FragColor = vec4(col,1.); }` });
+let terrain = null, noiseVerts = [], BG_CLIFFS = false, cliffs = null;
+function buildTerrain() {
+  if (terrain) { scene.remove(terrain); terrain.geometry.dispose(); }
+  const g = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG); g.rotateX(-Math.PI / 2); const p = g.attributes.position; noiseVerts = [];
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); const base = loss(x, z); p.setY(i, base * DISP); const m = noiseMask(x, z); if (m > .001) noiseVerts.push(i, x, z, m, base); }
+  g.computeVertexNormals(); terrain = new THREE.Mesh(g, terrainMat); terrain.frustumCulled = false; scene.add(terrain);
+  if (BG_CLIFFS) { if (cliffs) { scene.remove(cliffs); cliffs.geometry.dispose(); } const pos = [], idx = []; const H = SIZE / 2, N = 120; let k = 0;
+    const side = (ax, az, bx, bz) => { for (let i = 0; i <= N; i++) { const t = i / N, x = ax + (bx - ax) * t, z = az + (bz - az) * t; const y = loss(x, z) * DISP;
+      pos.push(x, y, z, x * 1.02, -48 - (vnoise(x * .05, z * .05)) * 10, z * 1.02); if (i < N) idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); k += 2; } k += 0; };
+    side(-H, -H, H, -H); side(H, -H, H, H); side(H, H, -H, H); side(-H, H, -H, -H);
+    const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); cg.setIndex(idx); cg.computeVertexNormals();
+    cliffs = new THREE.Mesh(cg, new THREE.MeshStandardMaterial({ color: 0x241534, roughness: 1, side: THREE.DoubleSide })); scene.add(cliffs); }
+}
+function refreshNoise() { if (!noiseVerts.length) return; const p = terrain.geometry.attributes.position; for (let j = 0; j < noiseVerts.length; j += 5) { const i = noiseVerts[j], x = noiseVerts[j + 1], z = noiseVerts[j + 2], m = noiseVerts[j + 3], base = noiseVerts[j + 4]; p.setY(i, (base + m * batchP(x, z)) * DISP); } p.needsUpdate = true; }
+function placeClouds() {}
+// boundary ring + global-minimum beacon (shown after the level ends)
+const boundary = new THREE.Mesh(new THREE.TorusGeometry(R_PLAY, .35, 8, 160), new THREE.MeshBasicMaterial({ color: lin(.6, 1.6, 2.4) })); boundary.rotation.x = Math.PI / 2; scene.add(boundary);
+const beacon = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 3, 160, 16, 1, true), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { time: uTime },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `uniform float time; varying vec2 vUv; void main(){ float a = pow(1.-vUv.y,1.5)*(.6+.4*sin(vUv.y*60.-time*5.)); gl_FragColor = vec4(vec3(1.6,1.2,.3)*a, a); }` }));
+beacon.visible = false; scene.add(beacon);
+
+// =============================================================== SURROUNDINGS (3 variants: ?bg=1 mountains · 2 sea of clouds · 3 terrain continues)
+const BG = +(new URLSearchParams(location.search).get('bg') || 1);
+const groundBelow = (y, col) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshBasicMaterial({ color: col })); m.rotation.x = -Math.PI / 2; m.position.y = y; scene.add(m); return m; };
+if (BG === 1) {
+  // layered mountain silhouettes around the valley, fading with distance (atmospheric perspective) + a small moon
+  const ring = (R, base, amp, seed, col) => { const N = 240, pos = [], idx = [];
+    for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2; const n = vnoise(Math.cos(a) * 3 + seed, Math.sin(a) * 3 + seed) * .65 + vnoise(Math.cos(a) * 9 + seed * 2, Math.sin(a) * 9) * .35;
+      const h = base + amp * Math.pow(n, 1.6) * 1.6; pos.push(Math.cos(a) * R, -60, Math.sin(a) * R, Math.cos(a) * R, h, Math.sin(a) * R); }
+    for (let i = 0; i < N; i++) { const k = i * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, fog: false })); scene.add(m); };
+  ring(900, 10, 150, 11, lin(.13, .06, .19)); ring(620, 0, 110, 37, lin(.075, .035, .12)); ring(400, -6, 70, 71, lin(.04, .02, .07));
+  groundBelow(-12, lin(.025, .012, .045));
+  const moon = new THREE.Mesh(new THREE.SphereGeometry(28, 32, 16), new THREE.MeshBasicMaterial({ color: lin(2.2, 1.9, 2.4), fog: false })); moon.position.set(-700, 380, -1100); scene.add(moon);
+} else if (BG === 2) {
+  // the valley is a plateau floating above a sea of clouds; rocky cliffs drop from its edges
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(5000, 5000), new THREE.ShaderMaterial({ uniforms: { time: uTime },
+    vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
+    fragmentShader: `uniform float time; varying vec3 vW;
+      float hs(vec2 p){ vec3 p3 = fract(vec3(p.xyx)*.1031); p3 += dot(p3, p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
+      float vn(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.-2.*f); return mix(mix(hs(i),hs(i+vec2(1,0)),u.x), mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),u.x),u.y); }
+      float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*vn(p); p=p*2.03+vec2(4.7,1.3); a*=.5; } return v; }
+      void main(){ vec2 q = vW.xz*.006 + vec2(time*.004, time*.002); float n = fbm(q + fbm(q*2.)*.5);
+        vec3 c = mix(vec3(.12,.08,.24), vec3(.62,.55,.82), smoothstep(.35,.8,n)); float d = length(vW.xz); c = mix(c, vec3(.2,.07,.22), smoothstep(400., 2200., d));
+        gl_FragColor = vec4(c,1.); }` }));
+  sea.rotation.x = -Math.PI / 2; sea.position.y = -45; scene.add(sea);
+  BG_CLIFFS = true;
+} else {
+  // gentle dark hills continue beyond the map and fade into the distance
+  const g = new THREE.PlaneGeometry(2400, 2400, 220, 220); g.rotateX(-Math.PI / 2); const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); const sq = Math.max(Math.abs(x), Math.abs(z));
+    const h = (vnoise(x * .006, z * .006) - .5) * 70 + (vnoise(x * .02 + 9, z * .02) - .5) * 18 + 10; p.setY(i, h * DISP - 30 * (1 - sstep(128, 175, sq))); }
+  g.computeVertexNormals();
+  scene.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x2a1840, roughness: 1, flatShading: false })));
+  scene.fog.density = .0026;
+}
+// ball visuals
+const additive = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false });
+const ballG = new THREE.Group(); const coreMat = new THREE.MeshBasicMaterial({ color: lin(2.2, 2.6, 3) }); ballG.add(new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), coreMat));
+ballG.add(new THREE.Mesh(new THREE.SphereGeometry(1.5, 20, 14), additive(lin(.5, 1.6, 2.2), .15)));
+{ const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.strokeStyle = '#9ff6ff'; x.lineWidth = 5; x.beginPath(); x.arc(32, 32, 24, 0, 6.29); x.stroke();
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true, opacity: .8, fog: false })); sp.scale.setScalar(4); sp.renderOrder = 50; ballG.add(sp); }
+ballG.visible = false; scene.add(ballG);
+const ballLight = new THREE.PointLight(0x9ff6ff, 60, 30, 2); scene.add(ballLight);
+const trailGeo = new THREE.BufferGeometry(); trailGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(900 * 3), 3)); trailGeo.setDrawRange(0, 0);
+const trail = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: lin(.5, 1.6, 2.2) })); trail.frustumCulled = false; scene.add(trail);
+const DOTS = 500; const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(.28, 8, 6), new THREE.MeshBasicMaterial({ color: lin(2.2, 2.4, 2.6) }), DOTS); dots.count = 0; dots.frustumCulled = false; scene.add(dots);
+function mkArrow(col) { const g = new THREE.Group(); const m = new THREE.MeshBasicMaterial({ color: col, depthTest: false, transparent: true }); const sh = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, 1, 8), m); sh.position.y = .5; g.add(sh);
+  const hd = new THREE.Mesh(new THREE.ConeGeometry(.4, .9, 12), m); g.add(hd); g.userData = { sh, hd }; sh.renderOrder = hd.renderOrder = 40; g.visible = false; scene.add(g); return g; }
+const arrSlope = mkArrow(lin(3, 1.3, .2)), arrStep = mkArrow(lin(2.6, 2.6, 2.6));
+function setArr(a, from, dx, dz, len) { if (!(len > .15)) { a.visible = false; return; } a.visible = true; len = Math.min(len, 14); a.position.copy(from);
+  a.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx, 0, dz).normalize()); a.userData.sh.scale.y = len; a.userData.sh.position.y = len / 2; a.userData.hd.position.y = len + .4; }
+// end markers: where each previous ball finished
+const markers = [];
+function addMarker(x, z, kind) { const col = kind === 'global' ? lin(3, 2.4, .6) : kind === 'out' ? lin(3, .4, .4) : lin(.6, 2, 2.8);
+  const m = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshBasicMaterial({ color: col })); m.position.set(x, hy(x, z) + 2.5, z); scene.add(m); markers.push(m); }
+// particles for the soft fly-out
+const flyPts = [];
+
+// =============================================================== AUDIO
+class Sound {
+  constructor() { const c = this.ctx = new AudioContext(); this.master = c.createGain(); this.master.gain.value = .5; this.master.connect(c.destination);
+    const len = c.sampleRate * 2.5, ir = c.createBuffer(2, len, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+    this.verb = c.createConvolver(); this.verb.buffer = ir; const wet = c.createGain(); wet.gain.value = .45; this.verb.connect(wet).connect(this.master);
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600; const pg = c.createGain(); pg.gain.value = .05; lp.connect(pg); pg.connect(this.master); pg.connect(this.verb);
+    [55, 82.4, 110, 138.6, 164.8].forEach((f, i) => { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = (Math.random() - .5) * 14; const g = c.createGain(); g.gain.value = .2 / (i + 1); o.connect(g).connect(lp); o.start(); });
+    const nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; this.noise = nb;
+    const ns = c.createBufferSource(); ns.buffer = nb; ns.loop = true; this.rollF = c.createBiquadFilter(); this.rollF.type = 'bandpass'; this.rollF.frequency.value = 300; this.rollG = c.createGain(); this.rollG.gain.value = 0; ns.connect(this.rollF).connect(this.rollG).connect(this.master); ns.start(); }
+  tone(f, t, d, v, type = 'sine') { const c = this.ctx, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0005, t + d); o.connect(g); g.connect(this.master); const s = c.createGain(); s.gain.value = .5; g.connect(s).connect(this.verb); o.start(t); o.stop(t + d + .05); }
+  roll(speed) { const t = this.ctx.currentTime; this.rollG.gain.setTargetAtTime(Math.min(.25, speed * .12), t, .05); this.rollF.frequency.setTargetAtTime(200 + speed * 500, t, .05); }
+  step(h) { this.tone(260 + clamp(-h, -10, 60) * 12, this.ctx.currentTime, .12, .025, 'triangle'); }
+  release() { this.tone(520, this.ctx.currentTime, .3, .1, 'triangle'); }
+  stop() { const t = this.ctx.currentTime; this.tone(330, t, .5, .07); this.tone(247, t + .25, .7, .07); }
+  win() { const t = this.ctx.currentTime; [0, 4, 7, 12, 16, 19, 24].forEach((k, i) => this.tone(392 * 2 ** (k / 12), t + i * .07, 1.4, .1, 'triangle')); }
+  flyout() { const c = this.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(700, t); o.frequency.exponentialRampToValueAtTime(90, t + 1.8); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.1, t + .15); g.gain.exponentialRampToValueAtTime(.001, t + 2); o.connect(g).connect(this.master); o.start(t); o.stop(t + 2.1); }
+  click() { this.tone(1200, this.ctx.currentTime, .05, .05, 'square'); }
+}
+let snd = null; const S = (k, ...a) => { try { snd && snd[k](...a); } catch (e) {} };
+
+// =============================================================== SAVE
+const KEY = 'minima-levels';
+const save = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } })();
+save.stars ||= {}; if (!save.v2) { const t = save.stars[1]; save.stars[1] = save.stars[3]; save.stars[3] = t; for (const k of [1, 3]) if (save.stars[k] === undefined) delete save.stars[k]; save.v2 = true; } save.cards ||= []; save.eta ||= { sgd: .8, momentum: .3, rmsprop: .6, adam: .6 }; save.eng ||= 'sgd';
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+addEventListener('beforeunload', persist);
+
+// =============================================================== GAME
+const ADMIN = { on: (() => { try { return localStorage.getItem('minima-admin') === '1'; } catch (e) { return false; } })(), armed: true };
+const G = { scene: 'select', li: 0, ball: null, ballsLeft: 0, best: Infinity, results: [], fly: null, flyBall: null, keys: {}, msg: null, msgT: 0, batchDirty: false };
+const tutDone = () => { try { const t = JSON.parse(localStorage.getItem('minima-save') || '{}'); return (t.done || []).length >= 6; } catch (e) { return false; } };
+// delayed actions belong to one level session; a restart/menu cancels them (fixes stale 'Not deep enough' after Restart)
+const later = (fn, ms) => { const run = G.run; setTimeout(() => { if (run === G.run) fn(); }, ms); };
+const unlocked = i => ADMIN.on || (i === 0 ? tutDone() : (save.stars[i - 1] || 0) >= 1);
+function starsFor(best) { if (best <= LV.gDepth + 1.5) return 3; const q = (LV.top - best) / (LV.top - LV.gDepth); return q >= .75 ? 2 : q >= .45 ? 1 : 0; }
+
+function openSelect(newI = -1) {
+  G.run = (G.run || 0) + 1;
+  G.scene = 'select'; $('hud').style.display = 'none'; $('cardBox').classList.add('hidden'); $('select').classList.remove('hidden');
+  const td = tutDone(); const tut = `<div class="lv tut ${td ? '' : 'new'}" data-tut="1"><div class="n">▶</div><div class="t">TUTORIAL</div><div class="st">${td ? '✓' : ''}</div></div>`;
+  $('grid').innerHTML = tut + LEVELS.map((L, i) => { const st = save.stars[i] || 0, open = unlocked(i);
+    return `<div class="lv ${open ? '' : 'locked'} ${i === newI ? 'new' : ''}" data-i="${i}" title="${L.desc}">${open ? `<div class="n">${i + 1}</div>` : `<div class="lock">🔒</div>`}<div class="t">${L.name}</div><div class="st">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</div></div>`; }).join('');
+  $('grid').querySelectorAll('.lv').forEach(el => el.onclick = () => { if (el.dataset.tut) { location.href = 'index.html?play=1'; return; } const i = +el.dataset.i; if (unlocked(i)) { try { snd ||= new Sound(); } catch (e) {} startLevel(i); } });
+}
+function startLevel(i) {
+  G.run = (G.run || 0) + 1;
+  G.li = i; LV = LEVELS[i]; buildTerrain(); revealData.fill(0); revealTex.needsUpdate = true; beacon.visible = false;
+  terrainMat.uniforms.fogY.value = LV.top * DISP + .5; placeClouds(); markers.forEach(m => scene.remove(m)); markers.length = 0;
+  G.ball = null; ballG.visible = false; trailGeo.setDrawRange(0, 0); dots.count = 0; G.ballsLeft = LV.balls; G.best = Infinity; G.results = []; G.done = false;
+  $('select').classList.add('hidden'); $('cardBox').classList.add('hidden'); $('hud').style.display = ''; G.scene = 'play';
+  buildEngines(); buildDepth(); updateGoal();   // camera untouched: only the player moves it
+  if (i === 0 && !save.fogIntro) { save.fogIntro = true; persist(); later(() => { G.scene = 'card';
+    $('card').innerHTML = `<h2>Why the fog?</h2><p style="margin-top:12px">A real optimizer <b>cannot see</b> the loss landscape. It only feels the slope right under the ball.</p><p>Now you can't see it either. Every <b>seed</b> you choose is one experiment: a ball that <b>reveals the ground it rolls over</b>. Use your seeds wisely and find the deepest point.</p>
+      <div class="row"><button class="hb primary" id="cGo">Got it ▶ <span class="key">SPACE</span></button></div>`; $('cardBox').classList.remove('hidden'); $('cGo').onclick = closeCard; }, 1500); }
+}
+function updateGoal() { $('goalName').innerHTML = `<b>LEVEL ${G.li + 1} · ${LV.name}</b> · find the deepest point · seeds`; $('balls').innerHTML = Array.from({ length: LV.balls }, (_, k) => `<i class="${k < LV.balls - G.ballsLeft ? 'used' : ''}"></i>`).join(''); }
+function dropBall(x, z) {
+  if (G.ballsLeft <= 0 || G.done) return; if (G.ball && G.ball.released && !G.ball.ended) return;
+  G.ball = newBall(x, z); trailGeo.setDrawRange(0, 0); dots.count = 0; S('click');
+}
+function releaseBall() { const b = G.ball; if (!b || b.released || b.ended) return; b.released = true; reveal(b.x, b.z, 9); G.ballsLeft--; updateGoal(); S('release'); }
+function endBall(kind) {
+  const b = G.ball; b.ended = true; const h = kind === 'out' ? Infinity : loss(b.x, b.z);
+  if (kind !== 'out') { G.best = Math.min(G.best, kind === 'global' ? LV.gDepth : h); addMarker(b.x, b.z, kind); } else addMarker(b.px, b.pz, 'out');
+  G.results.push(kind); if (kind === 'global') S('win'); else if (kind === 'stopped') S('stop');
+  buildDepth();
+  if (kind === 'global') { later(() => finishLevel(), 1500); return; }
+  if (G.ballsLeft <= 0) later(() => finishLevel(), kind === 'out' ? 2200 : 1200);
+}
+function showTip() {
+  G.scene = 'card'; $('card').innerHTML = `<h2>Good try!</h2><div class="t pr">DID YOU NOTICE?</div><p>${LV.problem}</p><div class="t so">HERE'S THE FIX</div><p>${LV.fix}</p>
+    <div class="row"><button class="hb primary" id="cGo">${G.ballsLeft > 0 ? 'Next ball ▶' : 'See results ▶'} <span class="key">SPACE</span></button></div>`;
+  $('cardBox').classList.remove('hidden'); $('cGo').onclick = closeCard;
+}
+function closeCard() { if (G.scene !== 'card') return; $('cardBox').classList.add('hidden'); G.scene = 'play'; if (G.ballsLeft <= 0 && !G.done) finishLevel(); }
+function finishLevel() {
+  if (G.done) return; G.done = true; G.scene = 'end';
+  const st = isFinite(G.best) ? starsFor(G.best) : 0; const won = st === 3;
+  G.prevStars = save.stars[G.li] || 0; save.stars[G.li] = Math.max(save.stars[G.li] || 0, st); persist();
+  // the map is revealed ONLY when the player actually found the global minimum (keeps the map secret for retries)
+  if (won) { revealData.fill(255); revealTex.needsUpdate = true; beacon.position.set(LV.g[0], hy(...LV.g) + 80, LV.g[1]); beacon.visible = true; S('win'); }
+  buildDepth();
+  const next = G.li + 1 < LEVELS.length && unlocked(G.li + 1);
+  later(() => { G.scene = 'card';
+    const title = won ? 'You found the global minimum!' : st > 0 ? 'Close - but not the deepest point' : 'Not deep enough';
+    const sub = won ? 'The map is revealed: the gold light marks the global minimum.' : 'The map stays hidden. Try new seeds with what you have learned about it.';
+    const primary = won && next ? `<button class="hb primary" id="ePrimary">Next level ▶</button>`
+                                : won ? `<button class="hb primary" id="ePrimary">☰ Levels</button>` : `<button class="hb primary" id="ePrimary">↺ Try again</button>`;
+    $('card').innerHTML = `<h2>${title}</h2><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</div>
+      <p>${won ? `You reached the global minimum: <b>${LV.gDepth.toFixed(1)}</b>` : `Deepest you reached: <b>${isFinite(G.best) ? G.best.toFixed(1) : '-'}</b>`}</p>
+      <p style="color:var(--dim)">${sub}</p>
+      <div class="row">${won ? `<button class="hb" id="eLook">Look at the map</button><button class="hb" id="eRetry">↺ Retry</button>` : (next ? `<button class="hb" id="eNext2">Next level ▶</button>` : '')}<button class="hb" id="eSel">☰ Levels</button>${primary}</div>`;
+    $('cardBox').classList.remove('hidden'); if (won) confetti();
+    const newI = next && !(G.prevStars >= 1) ? G.li + 1 : -1;
+    $('ePrimary').onclick = () => (won && next) ? startLevel(G.li + 1) : won ? openSelect(-1) : startLevel(G.li);
+    if ($('eLook')) $('eLook').onclick = () => { $('cardBox').classList.add('hidden'); G.scene = 'end'; };
+    if ($('eRetry')) $('eRetry').onclick = () => startLevel(G.li);
+    if ($('eNext2')) $('eNext2').onclick = () => startLevel(G.li + 1);
+    $('eSel').onclick = () => openSelect(newI);
+  }, won ? 1600 : 700);
+}
+
+// =============================================================== HUD
+const ICON = { sgd: `<svg viewBox="0 0 44 30"><circle cx="22" cy="15" r="7" fill="currentColor"/></svg>`,
+  momentum: `<svg viewBox="0 0 44 30"><circle cx="28" cy="15" r="7" fill="currentColor"/><path d="M4 11h12M2 15h13M4 19h12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+  rmsprop: `<svg viewBox="0 0 44 30"><circle cx="22" cy="15" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M22 6a9 9 0 0 1 0 18z" fill="currentColor"/></svg>`,
+  adam: `<svg viewBox="0 0 44 30"><path d="M22 2l3.5 9.5L35 15l-9.5 3.5L22 28l-3.5-9.5L9 15l9.5-3.5z" fill="currentColor"/></svg>` };
+function buildEngines() { $('engines').innerHTML = ENG.map((e, i) => `<div class="eng ${save.eng === e ? 'on' : ''}" style="color:${ECOL[e]}" data-e="${e}"><span class="key k">${i + 1}</span>${ICON[e]}<div class="n">${ENAME[e]}</div></div>`).join('');
+  $('engines').querySelectorAll('.eng').forEach(el => el.onclick = () => { save.eng = el.dataset.e; S('click'); buildEngines(); }); }
+const dY = h => clamp((LV.top + 4 - h) / (LV.top + 4 - (LV.gDepth - 3)), 0, 1) * 100;
+function buildDepth() { const col = $('depthCol').parentElement; col.querySelectorAll('.m').forEach(m => m.remove());
+  if (isFinite(G.best)) { const m = document.createElement('div'); m.className = 'm'; m.style.top = dY(G.best) + '%'; m.style.background = '#5ff4ff'; m.style.boxShadow = '0 0 8px #5ff4ff'; col.appendChild(m); }
+  if (G.done) { const m = document.createElement('div'); m.className = 'm'; m.style.top = dY(LV.gDepth) + '%'; m.style.background = '#ffd34a'; m.style.boxShadow = '0 0 10px #ffd34a'; col.appendChild(m); }
+  $('depthQ').style.display = G.done ? 'none' : ''; }
+let lastPrompt = ''; const K = k => `<span class="key">${k}</span>`;
+function setPrompt(h, cls = '') { if (h + cls === lastPrompt) return; lastPrompt = h + cls; $('prompt').innerHTML = h; $('prompt').className = cls; }
+function computePrompt() {
+  const b = G.ball;
+  if (G.scene === 'end') return setPrompt('', 'hide');
+  if (b && b.dead > 0) return setPrompt('', 'hide');
+  if (!b || b.ended) return setPrompt(G.ballsLeft > 0 ? `Click to choose seed ${LV.balls - G.ballsLeft + 1}/${LV.balls}` : '', G.ballsLeft > 0 ? '' : 'hide');
+  if (!b.released) return setPrompt(`${K('SPACE')} release`);
+  return setPrompt('', 'hide');
+}
+function updateHUD() {
+  computePrompt(); const e = save.eng, eta = save.eta[e]; $('etaBar').style.height = (Math.log(eta / .02) / Math.log(4 / .02)) * 100 + '%'; $('etaV').textContent = eta.toFixed(2);
+  [...$('engines').children].forEach(el => el.classList.toggle('on', el.dataset.e === e));
+  const b = G.ball; const show = b && b.dead <= 0 && b.released; $('depthBall').style.display = $('depthYou').style.display = show ? '' : 'none';
+  if (show) { const h = loss(b.x, b.z); $('depthBall').style.top = $('depthYou').style.top = dY(h) + '%'; }
+  const hs = $('hintSpace'); if (b && !b.released && G.scene === 'play') { const p = ballG.position.clone().add(new THREE.Vector3(0, 3, 0)).project(camera); hs.style.left = (p.x * .5 + .5) * innerWidth + 'px'; hs.style.top = (-p.y * .5 + .5) * innerHeight + 'px'; hs.style.display = ''; } else hs.style.display = 'none';
+}
+
+// =============================================================== INPUT
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(); let downAt = null;
+canvas.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerup', e => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5 || e.button !== 0 || G.scene !== 'play') return;
+  mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight * 2 - 1)); ray.setFromCamera(mouse, camera);
+  const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -terrainMat.uniforms.fogY.value); const p = new THREE.Vector3();
+  if (ray.ray.intersectPlane(plane, p) && Math.hypot(p.x, p.z) < R_PLAY - 2) dropBall(p.x, p.z);
+});
+function flyTo(t, p, dur = 1.2) { G.fly = { t: 0, dur, fromT: controls.target.clone(), fromP: camera.position.clone(), toT: t, toP: p }; }
+function findBall() { if (!G.ball) return; const p = ballG.position.clone(); const off = camera.position.clone().sub(controls.target); if (off.length() > 70) off.setLength(70); flyTo(p, p.clone().add(off), .8); }
+addEventListener('keydown', e => {
+  G.keys[e.code] = true;
+  if (G.scene === 'card' && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); if ($('cGo')) closeCard(); else if ($('ePrimary')) $('ePrimary').click(); return; }
+  if (e.code === 'KeyL') openSelect(); if (G.scene === 'select') return;
+  const n = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3 }[e.code]; if (n !== undefined) { save.eng = ENG[n]; S('click'); }
+  if (e.code === 'Space') { e.preventDefault(); releaseBall(); }
+  if (e.code === 'KeyR') startLevel(G.li); if (e.code === 'KeyF') findBall();
+});
+addEventListener('keyup', e => { G.keys[e.code] = false; ADMIN.armed = true; });
+// hidden admin mode: hold U + T + C + N together to toggle (unlock all levels, no fog)
+function checkAdmin() { const k = G.keys; if (k.KeyU && k.KeyT && k.KeyC && k.KeyN && ADMIN.armed) { ADMIN.armed = false; ADMIN.on = !ADMIN.on;
+    try { localStorage.setItem('minima-admin', ADMIN.on ? '1' : '0'); } catch (e) {} applyAdmin(); S('click'); } }
+function applyAdmin() { terrainMat.uniforms.allReveal.value = ADMIN.on ? 1 : 0; $('adminBadge').style.display = ADMIN.on ? '' : 'none'; if (G.scene === 'select') openSelect(); }
+addEventListener('keydown', checkAdmin);
+$('bRestart').onclick = () => startLevel(G.li); $('bFind').onclick = findBall; $('bLevels').onclick = openSelect; 
+
+// =============================================================== POST + LOOP
+const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), .7, .5, .88); composer.addPass(bloom); composer.addPass(new OutputPass());
+addEventListener('resize', () => { const w = innerWidth, h = innerHeight; camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h); composer.setSize(w, h); bloom.setSize(w / 2, h / 2); });
+const clock = new THREE.Clock(); let elapsed = 0;
+buildTerrain(); revealData.fill(0); revealTex.needsUpdate = true; terrainMat.uniforms.fogY.value = LV.top * DISP + .5;
+function tick() {
+  const dt = Math.min(clock.getDelta(), .05); elapsed += dt; uTime.value = elapsed;
+  if (G.scene === 'play') { const e = save.eng; if (G.keys.KeyW || G.keys.ArrowUp) save.eta[e] = Math.min(4, save.eta[e] * Math.exp(1.1 * dt)); if (G.keys.KeyS || G.keys.ArrowDown) save.eta[e] = Math.max(.02, save.eta[e] * Math.exp(-1.3 * dt)); }
+  const b = G.ball;
+  if (b) {
+    if (b.dead > 0) { b.dead -= dt; const F = b.fly; F.t += dt; const k = Math.pow(F.t, 1.6) * 26; ballG.position.set(F.x + F.dx * k, F.y + k * .55, F.z + F.dz * k); ballG.scale.setScalar(Math.max(.05, 1 - F.t * .35)); coreMat.color.setRGB(3, .5, .4);
+      if (b.dead <= 0) { ballG.visible = false; } }
+    else if (b.released && !b.ended && G.scene === 'play') {
+      b.acc += dt; const iv = 1 / STEP_HZ;
+      while (b.acc >= iv && !b.ended) { b.acc -= iv; const r = stepBall(b, save.eng, save.eta[save.eng], true); reveal(b.x, b.z, 13); if (b.steps % 3 === 0) S('step', loss(b.x, b.z));
+        if (r === 'out') { b.dead = 2.4; const d = Math.hypot(b.prev[0], b.prev[1]) || 1; b.fly = { t: 0, x: b.px, z: b.pz, dx: -b.prev[0] / d, dz: -b.prev[1] / d, y: ballG.position.y }; S('flyout'); endBall('out'); break; }
+        if (r) { endBall(r); break; } }
+      b.alpha = b.acc / iv;
+    }
+    if (b.dead <= 0) { const a = b.released && !b.ended ? (b.alpha ?? 1) : 1; const x = b.px + (b.x - b.px) * a, z = b.pz + (b.z - b.pz) * a; ballG.visible = true; ballG.scale.setScalar(1);
+      coreMat.color.setRGB(b.ended ? .6 : 2.2, b.ended ? .7 : 2.6, b.ended ? 1.2 : 3); ballG.position.set(x, (b.released ? hy(x, z) + 1 : terrainMat.uniforms.fogY.value + 2.5 + Math.sin(elapsed * 3) * .4), z); }
+    // trail + dots
+    const n = Math.min(b.hist.length, 900), arr = trailGeo.attributes.position.array; for (let i = 0; i < n; i++) { const [x, z] = b.hist[b.hist.length - n + i]; arr[i * 3] = x; arr[i * 3 + 1] = hy(x, z) + .25; arr[i * 3 + 2] = z; }
+    trailGeo.attributes.position.needsUpdate = true; trailGeo.setDrawRange(0, n);
+    const nd = Math.min(b.hist.length, DOTS), m4 = new THREE.Matrix4(); for (let i = 0; i < nd; i++) { const [x, z] = b.hist[b.hist.length - nd + i]; m4.setPosition(x, hy(x, z) + .3, z); dots.setMatrixAt(i, m4); } dots.count = 0;
+    const on = false; arrSlope.visible = arrStep.visible = false;
+    if (on) { const p = ballG.position.clone(); setArr(arrSlope, p.clone().add(new THREE.Vector3(0, .3, 0)), -b.lastG[0], -b.lastG[1], Math.hypot(...b.lastG) * 6); setArr(arrStep, p.clone().add(new THREE.Vector3(0, -.1, 0)), -b.prev[0], -b.prev[1], Math.hypot(...b.prev) * 6); }
+    ballLight.position.copy(ballG.position).add(new THREE.Vector3(0, 2, 0)); if (snd) snd.roll(b.released && !b.ended && b.dead <= 0 ? b.speed * STEP_HZ / 10 : 0);
+  } else if (snd) snd.roll(0);
+  if (G.batchDirty) { G.batchDirty = false; refreshNoise(); }
+  if (G.fly) { const F = G.fly; F.t += dt / F.dur; const k = F.t < .5 ? 4 * F.t ** 3 : 1 - (-2 * F.t + 2) ** 3 / 2; controls.target.lerpVectors(F.fromT, F.toT, Math.min(1, k)); camera.position.lerpVectors(F.fromP, F.toP, Math.min(1, k)); if (F.t >= 1) G.fly = null; }
+
+  controls.update(); { const c = camera.position; const gy = (Math.hypot(c.x, c.z) < SIZE / 2 ? hy(c.x, c.z) : 0) + 6; if (c.y < gy) c.y = gy; }
+  markers.forEach((m, i) => m.rotation.y += dt);
+  if (G.scene !== 'select') updateHUD();
+  sky.position.copy(camera.position); composer.render(); requestAnimationFrame(tick);
+}
+function confetti() { for (let i = 0; i < 90; i++) { const c = document.createElement('i'); c.className = 'confetti'; c.style.left = Math.random() * 100 + 'vw'; c.style.background = ['#ffd34a', '#5ff4ff', '#ff4fd8', '#5dff9e'][i % 4];
+  c.style.transition = 'transform ' + (2 + Math.random() * 1.5) + 's linear, opacity .5s 2.5s'; document.body.appendChild(c); requestAnimationFrame(() => { c.style.transform = 'translate(' + ((Math.random() - .5) * 200) + 'px,' + (innerHeight + 60) + 'px) rotate(' + (Math.random() * 720) + 'deg)'; c.style.opacity = 0; }); setTimeout(() => c.remove(), 4000); } }
+buildTerrain(); placeClouds(); applyAdmin(); renderer.compile(scene, camera); tick();
+const fromTut = /from=tutorial/.test(location.search); openSelect(fromTut ? 0 : -1); if (fromTut) confetti();
+
+// balancing: success rate from random drop points, per engine
+window.__G = G; window.__save = save; window.__LEVELS = LEVELS; window.__start = startLevel; window.__drop = dropBall; window.__release = releaseBall;
+window.__one = (li, eng, eta, x, z) => { const prev = LV; LV = LEVELS[li]; const b = newBall(x, z); let res = null; while (!res) res = stepBall(b, eng, eta, false); LV = prev; return res; };
+window.__simLevel = (li, eng, eta, N = 150) => { const prev = LV; LV = LEVELS[li]; let ok = 0, out = 0, deep = 0;
+  for (let k = 0; k < N; k++) { const a = Math.random() * 6.2832, r = Math.sqrt(Math.random()) * (R_PLAY - 5); const b = newBall(Math.cos(a) * r, Math.sin(a) * r); let res = null;
+    while (!res) res = stepBall(b, eng, eta, false); if (res === 'global') ok++; else if (res === 'out') out++; else if (starsFor(loss(b.x, b.z)) >= 1) deep++; }
+  LV = prev; return { global: +(ok / N).toFixed(2), star1: +(deep / N).toFixed(2), out: +(out / N).toFixed(2) }; };
+</script>
+</body>
+</html>
