@@ -429,7 +429,7 @@ const TUT = ZONES.filter(Z => Z.key !== 'marsh');   // marsh removed (user hard 
 const nextZone = () => TUT.find(Z => !save.done.includes(Z.key));
 
 function dropBall(x, z, zone = null, fromPad = false) {
-  G.ball = newBall(x, z); G.ball.pad = fromPad && zone ? zone.key : null; G.ball.released = false; G.zone = zone; G.vis.dangerCols.length = 0; syncTrail(G.vis, G.ball); dots.count = 0; G.sleepyPlayed = false;
+  G.ball = newBall(x, z); G.ball.pad = fromPad && zone ? zone.key : null; G.ball.released = false; G.zone = zone; G.vis.dangerCols.length = 0; syncTrail(G.vis, G.ball); dots.count = 0; G.slowShown = false; G.slowSince = 0; G.sleepyPlayed = false;
   if (G.scene !== 'demo') G.scene = 'play'; S('click');
 }
 function release() { if (!G.ball || G.ball.released || G.ball.dead > 0) return; G.ball.released = true; G.failT = 0; G.clearMsg = 0; S('release'); }
@@ -525,7 +525,13 @@ function showUnlock(e) { S('unlock'); const el = $('unlock'); el.innerHTML = eng
   setTimeout(() => { const slot = $('engines').children[ENG.indexOf(e)].getBoundingClientRect(); el.style.left = (slot.left + slot.width / 2) + 'px'; el.style.top = (slot.top + slot.height / 2) + 'px'; el.style.transform = 'translate(-50%,-50%) scale(.55)'; }, 1400);
   setTimeout(() => { el.style.opacity = 0; }, 2300); }
 let lastPrompt = '';
-function setPrompt(html, cls = '') { const k = html + cls; if (k === lastPrompt) return; lastPrompt = k; const el = $('prompt'); el.innerHTML = html; el.className = cls; }
+// debounced: a new prompt must stay the same for 0.3 s before it replaces the shown one (no flicker)
+let pendPrompt = '', pendSince = 0;
+function setPrompt(html, cls = '') { const k = html + cls; const now = performance.now();
+  if (k === lastPrompt) { pendPrompt = ''; return; }
+  if (k !== pendPrompt) { pendPrompt = k; pendSince = now; return; }
+  if (now - pendSince < 300) return;
+  lastPrompt = k; pendPrompt = ''; const el = $('prompt'); el.innerHTML = html; el.className = cls; }
 const K = k => `<span class="key">${k}</span>`;
 function computePrompt() {
   const b = G.ball, Z = G.zone;
@@ -540,7 +546,9 @@ function computePrompt() {
   if (b.dead > 0) return setPrompt(`Flew out of the valley - the steps were too big. Lower η with ${K('S')}`, 'alert');
   if (!b.released) return setPrompt(`Press ${K('SPACE')} to release the ball · ${K('W')}${K('S')} step size`);
   if (b.still > 1.5) return setPrompt(`Stuck. Change engine ${K('1')}–${K('4')} or step size ${K('W')}${K('S')}, then press ↺ Restart`, 'alert');
-  if (b.speed * STEP_HZ < .6 && b.hist.length > 60) return setPrompt(`Very slow… try more η ${K('W')} or another engine`);
+  { const now = performance.now(), slow = b.speed * STEP_HZ < .6 && b.hist.length > 60;
+    if (slow) { G.fastSince = 0; G.slowSince ||= now; if (now - G.slowSince > 1500) G.slowShown = true; } else { G.slowSince = 0; G.fastSince ||= now; if (now - G.fastSince > 1000) G.slowShown = false; } }
+  if (G.slowShown) return setPrompt(`Very slow… try more η ${K('W')} or another engine`);
   return setPrompt(`Rolling… ${K('W')}${K('S')} change step size`);
 }
 function updateHUD(t) {
