@@ -74,6 +74,7 @@
     <h1>MINIMA</h1>
     <div class="sub">find the deepest point</div>
     <div class="grid" id="grid"></div>
+    <div id="thanks" style="display:none;margin-top:30px;text-align:center"><div style="font:900 clamp(1.4rem,3.5vw,2.2rem) Unbounded;color:#ffd34a;text-shadow:0 0 24px rgba(255,211,74,.5)">Thank you for playing!</div><div style="margin-top:8px;color:var(--dim);font:500 .95rem 'JetBrains Mono'">You completed every level of MINIMA.</div></div>
   </div>
 </section>
 <section id="cardBox" class="overlay hidden"><div class="card" id="card"></div></section>
@@ -365,6 +366,7 @@ function openSelect(newI = -1) {
   const td = tutDone(); const tut = `<div class="lv tut ${td ? '' : 'new'}" data-tut="1"><div class="n">▶</div><div class="t">TUTORIAL</div><div class="st">${td ? '✓' : ''}</div></div>`;
   $('grid').innerHTML = tut + LEVELS.map((L, i) => { const st = save.stars[i] || 0, open = unlocked(i);
     return `<div class="lv ${open ? '' : 'locked'} ${i === newI ? 'new' : ''}" data-i="${i}" title="${L.desc}">${open ? `<div class="n">${i + 1}</div>` : `<div class="lock">🔒</div>`}<div class="t">${L.name}</div><div class="st">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</div></div>`; }).join('');
+  $('thanks').style.display = tutDone() && LEVELS.every((L, i) => (save.stars[i] || 0) >= 1) ? '' : 'none';
   $('grid').querySelectorAll('.lv').forEach(el => el.onclick = () => { if (el.dataset.tut) { location.href = 'index.html?play=1'; return; } const i = +el.dataset.i; if (unlocked(i)) { try { snd ||= new Sound(); } catch (e) {} startLevel(i); } });
 }
 function startLevel(i) {
