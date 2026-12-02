@@ -69,22 +69,21 @@
 <canvas id="gl"></canvas>
 <div id="adminBadge" style="display:none;position:fixed;left:12px;top:12px;z-index:80;font:900 .65rem Unbounded;letter-spacing:.2em;color:#1a0a00;background:#ffd34a;padding:5px 10px;border-radius:999px">ADMIN</div>
 
-<section id="startScr" class="overlay" style="z-index:45;background:radial-gradient(ellipse at center, rgba(4,2,12,.2), rgba(4,2,12,.75))">
+<section id="startScr" class="overlay" style="z-index:45;cursor:pointer;background:radial-gradient(ellipse at 50% 60%, rgba(5,2,15,.1), rgba(3,2,10,.82) 70%)">
   <div style="text-align:center">
-    <div style="font:900 clamp(3.4rem,12vw,7.5rem) Unbounded;letter-spacing:.08em;background:linear-gradient(180deg,#fff,#9ff6ff 45%,#ff4fd8 85%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px rgba(95,244,255,.4))">MINIMA</div>
-    <div style="color:var(--dim);margin-top:8px;font-size:1rem">how neural networks learn</div>
-    <div style="margin:28px auto 0;max-width:620px;display:grid;grid-template-columns:auto 1fr;gap:10px 16px;text-align:left;font:500 .9rem 'JetBrains Mono';color:var(--ink);background:rgba(8,5,20,.75);border:1px solid var(--line);border-radius:14px;padding:16px 20px">
-      <span>🖱 click</span><span>choose where to drop a seed (ball)</span>
-      <span><span class="key">SPACE</span></span><span>release the ball</span>
-      <span><span class="key">W</span> <span class="key">S</span></span><span>bigger / smaller step size η (anytime)</span>
-      <span><span class="key">1</span>–<span class="key">4</span> or click</span><span>engine: SGD · Momentum · RMSProp · Adam</span>
-      <span>🖱 drag / scroll</span><span>rotate / zoom the camera</span>
-      <span><span class="key">F</span> <span class="key">R</span> <span class="key">L</span></span><span>find ball · restart level · level list</span>
+    <div style="font:900 clamp(4rem,14vw,9rem) Unbounded;letter-spacing:.06em;background:linear-gradient(180deg,#fff,#9ff6ff 45%,#ff4fd8 80%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px rgba(95,244,255,.4))">MINIMA</div>
+    <div style="margin-top:26px;display:flex;gap:28px;justify-content:center;align-items:flex-start;flex-wrap:wrap;color:var(--dim);font:500 .78rem 'JetBrains Mono'">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div>🖱</div>drop seed</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><span class="key">SPACE</span>release</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div><span class="key">W</span> <span class="key">S</span></div>step size η</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div><span class="key">1</span> <span class="key">2</span> <span class="key">3</span> <span class="key">4</span></div>engine</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><span class="key">R</span>restart</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div>🖱 drag · scroll</div>camera</div>
     </div>
-    <div style="color:var(--dim);margin-top:12px;font-size:.85rem">New here? Start with the <b style="color:#fff">Tutorial</b>.</div>
-    <button class="hb primary" id="playBtn" style="margin:22px auto 0;font-size:1.2rem;padding:16px 40px">▶ PLAY</button>
+    <div id="clickStart" style="margin-top:38px;font:700 .95rem Unbounded;letter-spacing:.4em;color:var(--cyan);animation:blinkS 1.6s infinite">CLICK TO START</div>
   </div>
 </section>
+<style>@keyframes blinkS { 50% { opacity:.35; } }</style>
 <section id="select" class="overlay">
   <div class="sel">
     <h1>MINIMA</h1>
@@ -542,7 +541,7 @@ buildTerrain(); placeClouds(); applyAdmin(); renderer.compile(scene, camera); ti
 const fromTut = /from=tutorial/.test(location.search);
 if (fromTut) { $('startScr').classList.add('hidden'); openSelect(0); confetti(); }
 else { G.scene = 'start'; $('select').classList.add('hidden'); $('hud').style.display = 'none'; }
-$('playBtn').onclick = () => { try { snd ||= new Sound(); } catch (e) {} $('startScr').classList.add('hidden'); openSelect(-1); };
+$('startScr').onclick = () => { if ($('startScr').classList.contains('hidden')) return; try { snd ||= new Sound(); } catch (e) {} $('startScr').classList.add('hidden'); openSelect(-1); };
 
 // balancing: success rate from random drop points, per engine
 window.__G = G; window.__save = save; window.__LEVELS = LEVELS; window.__start = startLevel; window.__drop = dropBall; window.__release = releaseBall;
