@@ -69,6 +69,13 @@
 <canvas id="gl"></canvas>
 <div id="adminBadge" style="display:none;position:fixed;left:12px;top:12px;z-index:80;font:900 .65rem Unbounded;letter-spacing:.2em;color:#1a0a00;background:#ffd34a;padding:5px 10px;border-radius:999px">ADMIN</div>
 
+<section id="startScr" class="overlay" style="z-index:45;background:radial-gradient(ellipse at center, rgba(4,2,12,.2), rgba(4,2,12,.75))">
+  <div style="text-align:center">
+    <div style="font:900 clamp(3.4rem,12vw,7.5rem) Unbounded;letter-spacing:.08em;background:linear-gradient(180deg,#fff,#9ff6ff 45%,#ff4fd8 85%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px rgba(95,244,255,.4))">MINIMA</div>
+    <div style="color:var(--dim);margin-top:8px;font-size:1rem">how neural networks learn</div>
+    <button class="hb primary" id="playBtn" style="margin:34px auto 0;font-size:1.2rem;padding:16px 40px">▶ PLAY</button>
+  </div>
+</section>
 <section id="select" class="overlay">
   <div class="sel">
     <h1>MINIMA</h1>
@@ -522,7 +529,11 @@ function tick() {
 }
 function confetti() { for (let i = 0; i < 90; i++) { const c = document.createElement('i'); c.className = 'confetti'; c.style.left = Math.random() * 100 + 'vw'; c.style.background = ['#ffd34a', '#5ff4ff', '#ff4fd8', '#5dff9e'][i % 4];
   c.style.transition = 'transform ' + (2 + Math.random() * 1.5) + 's linear, opacity .5s 2.5s'; document.body.appendChild(c); requestAnimationFrame(() => { c.style.transform = 'translate(' + ((Math.random() - .5) * 200) + 'px,' + (innerHeight + 60) + 'px) rotate(' + (Math.random() * 720) + 'deg)'; c.style.opacity = 0; }); setTimeout(() => c.remove(), 4000); } }
-buildTerrain(); placeClouds(); applyAdmin(); renderer.compile(scene, camera); tick(); openSelect(/from=tutorial/.test(location.search) ? 0 : -1); if (/from=tutorial/.test(location.search)) confetti();
+buildTerrain(); placeClouds(); applyAdmin(); renderer.compile(scene, camera); tick();
+const fromTut = /from=tutorial/.test(location.search);
+if (fromTut) { $('startScr').classList.add('hidden'); openSelect(0); confetti(); }
+else { G.scene = 'start'; $('select').classList.add('hidden'); $('hud').style.display = 'none'; }
+$('playBtn').onclick = () => { try { snd ||= new Sound(); } catch (e) {} $('startScr').classList.add('hidden'); openSelect(-1); };
 
 // balancing: success rate from random drop points, per engine
 window.__G = G; window.__save = save; window.__LEVELS = LEVELS; window.__start = startLevel; window.__drop = dropBall; window.__release = releaseBall;
