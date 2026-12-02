@@ -485,7 +485,7 @@ function tutorialDone() {
   for (let i = 0; i < 90; i++) { const c = document.createElement('i'); const col = ['#ffd34a', '#5ff4ff', '#ff4fd8', '#5dff9e'][i % 4];
     c.style.cssText = 'position:fixed;top:-20px;left:' + (Math.random() * 100) + 'vw;width:8px;height:14px;background:' + col + ';z-index:61;border-radius:2px;transition:transform ' + (2 + Math.random() * 1.5) + 's linear, opacity .5s 2.5s;';
     document.body.appendChild(c); requestAnimationFrame(() => { c.style.transform = 'translate(' + ((Math.random() - .5) * 200) + 'px,' + (innerHeight + 60) + 'px) rotate(' + (Math.random() * 720) + 'deg)'; c.style.opacity = 0; }); }
-  persist(); setTimeout(() => location.href = 'levels.html?from=tutorial', 3800);
+  persist(); setTimeout(() => location.href = 'hub.html?from=tutorial', 3800);
 }
 function collect(Z) {
   if (save.done.includes(Z.key)) return; save.done.push(Z.key); persist(); S('collect');
@@ -577,9 +577,9 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => G.keys[e.code] = false);
 function findBall() { if (!G.ball) return; const p = G.vis.g.position.clone(); const off = camera.position.clone().sub(controls.target); if (off.length() > 70) off.setLength(70); flyTo(p, p.clone().add(off), .8); }
-function goNext() { if (G.scene === 'demo') { endDemo(); return; } const nz = nextZone(); if (!nz) { location.href = 'levels.html'; return; } enterZone(nz); }
+function goNext() { if (G.scene === 'demo') { endDemo(); return; } const nz = nextZone(); if (!nz) { location.href = 'hub.html'; return; } enterZone(nz); }
 $('bRestart').onclick = () => resetBall(); $('bFind').onclick = () => findBall(); $('bNext').onclick = () => goNext();
-$('title').onclick = () => { if (!/[?&]play=1/.test(location.search)) { location.href = 'levels.html'; return; } try { snd ||= new Sound(); } catch (e) {} $('title').classList.add('hidden'); document.body.classList.add('on'); G.scene = 'world'; buildEngines(); buildZones();
+$('title').onclick = () => { if (!/[?&]play=1/.test(location.search)) { location.href = 'hub.html'; return; } try { snd ||= new Sound(); } catch (e) {} $('title').classList.add('hidden'); document.body.classList.add('on'); G.scene = 'world'; buildEngines(); buildZones();
   const nz = nextZone(); if (nz) enterZone(nz); };
 if (save.done.length) $('goTxt').textContent = `▶  ${save.done.length}/${ZONES.length}`;
 // title page: waits for the player's click. Click -> level hub. ?play=1 -> start the tutorial directly
