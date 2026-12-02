@@ -354,7 +354,7 @@ addEventListener('beforeunload', persist);
 // =============================================================== GAME
 const ADMIN = { on: (() => { try { return localStorage.getItem('minima-admin') === '1'; } catch (e) { return false; } })(), armed: true };
 const G = { scene: 'select', li: 0, ball: null, ballsLeft: 0, best: Infinity, results: [], fly: null, flyBall: null, keys: {}, msg: null, msgT: 0, batchDirty: false };
-const tutDone = () => { try { const t = JSON.parse(localStorage.getItem('minima-save') || '{}'); return (t.done || []).length >= 6; } catch (e) { return false; } };
+const tutDone = () => { try { const t = JSON.parse(localStorage.getItem('minima-save') || '{}'); return !!t.completed || (t.done || []).length >= 6; } catch (e) { return false; } };
 // delayed actions belong to one level session; a restart/menu cancels them (fixes stale 'Not deep enough' after Restart)
 const later = (fn, ms) => { const run = G.run; setTimeout(() => { if (run === G.run) fn(); }, ms); };
 const unlocked = i => ADMIN.on || (i === 0 ? tutDone() : (save.stars[i - 1] || 0) >= 1);

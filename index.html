@@ -478,6 +478,7 @@ function showCard(Z) {
 function closeCard() { if (G.scene !== 'card') return; $('card').classList.remove('show'); G.scene = 'play'; const Z = G.zone; if (Z && !Z.final) dropBall(...Z.padW, Z, true); else if (G.ball) resetBall(); }
 $('cardGo').onclick = closeCard;
 function tutorialDone() {
+  save.completed = true;
   S('collect'); const el = document.createElement('div'); el.style.cssText = 'position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(4,2,12,.7);text-align:center';
   el.innerHTML = '<div><div style="font:900 clamp(2rem,6vw,4rem) Unbounded;color:#ffd34a;text-shadow:0 0 40px #ffd34a">You found the global minimum!</div><div style="margin-top:14px;font:700 1rem JetBrains Mono;color:#5dff9e">Tutorial complete · Level 1 unlocked</div></div>';
   document.body.appendChild(el);
@@ -580,9 +581,10 @@ function goNext() { if (G.scene === 'demo') { endDemo(); return; } const nz = ne
 $('bRestart').onclick = () => resetBall(); $('bFind').onclick = () => findBall(); $('bNext').onclick = () => goNext();
 $('title').onclick = () => { if (!/[?&]play=1/.test(location.search)) { location.href = 'hub.html'; return; } try { snd ||= new Sound(); } catch (e) {} $('title').classList.add('hidden'); document.body.classList.add('on'); G.scene = 'world'; buildEngines(); buildZones();
   const nz = nextZone(); if (nz) enterZone(nz); };
-if (save.done.length) $('goTxt').textContent = `▶  ${save.done.length}/${ZONES.length}`;
 // title page: waits for the player's click. Click -> level hub. ?play=1 -> start the tutorial directly
-if (/[?&]play=1/.test(location.search)) setTimeout(() => $('title').click(), 300);
+if (/[?&]play=1/.test(location.search)) {
+  if (!nextZone()) { save.completed = true; save.done = []; save.demo = []; save.cards = []; save.engines = ['sgd']; save.eng = 'sgd'; save.best = 99; save.eta = { sgd: .8, momentum: .3, rmsprop: .4, adam: .4 }; persist(); }
+  setTimeout(() => $('title').click(), 300); }
 { const wake = () => { try { snd ||= new Sound(); snd.ctx.resume(); } catch (e) {} }; addEventListener('pointerdown', wake, { once: true }); addEventListener('keydown', wake, { once: true }); }
 
 // =============================================================== POST
